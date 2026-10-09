@@ -70,7 +70,6 @@
             box-shadow: var(--shadow-lg);
         }
 
-        /* Flexbox pour l'alignement du titre et du bouton */
         .hero-title-container {
             display: flex;
             justify-content: space-between;
@@ -97,7 +96,6 @@
             color: #fef08a; 
         }
 
-        /* Bouton 3D Retour Projet */
         .btn-3d-retour {
             display: inline-flex;
             align-items: center;
@@ -164,6 +162,16 @@
             border-radius: var(--radius-md);
         }
 
+        #faceCanvas {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 560px;
+            height: auto;
+            border-radius: var(--radius-md);
+        }
+
         .data-points-container {
             background: #ffffff;
             border: 1px solid var(--border-light);
@@ -187,6 +195,31 @@
             color: var(--primary-dark);
             box-shadow: var(--shadow-sm);
         }
+
+        .derive-analyse {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1.5rem;
+            max-width: 560px;
+        }
+
+        .derive-chip {
+            background: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--primary-light);
+            border-radius: var(--radius-sm);
+            padding: 0.45rem 0.85rem;
+            font-size: 0.88rem;
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+        }
+        .derive-chip.chip-vent { border-left-color: var(--info); }
+        .derive-chip.chip-total { border-left-color: var(--danger); font-weight: 700; }
+        .derive-chip strong { font-family: var(--font-main); color: var(--text-muted); font-weight: 600; }
 
         #cibleCanvas {
             background: #e2e8f0; 
@@ -240,6 +273,22 @@
             display: flex;
             flex-direction: column;
             gap: 1rem;
+        }
+
+        .vue-titre {
+            color: var(--info);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .vue-note {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin: -0.5rem 0 0.5rem;
+            font-style: italic;
         }
 
         .visee-controles-col {
@@ -350,10 +399,191 @@
         .ring-blanc { background-color: #ffffff; color: #1f2937; }
         .ring-hors { background-color: #e2e8f0; color: #475569; border-style: dashed; }
 
-        #table-journal { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background: white; }
-        #table-journal th, #table-journal td { border: 1px solid var(--border-medium); padding: 1rem; text-align: center; vertical-align: middle; }
-        #table-journal th { background: #f1f5f9; font-weight: 700; color: var(--primary-dark); }
+        #table-journal { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background: white; font-size: 0.86rem; }
+        #table-journal th, #table-journal td { border: 1px solid var(--border-medium); padding: 0.55rem 0.5rem; text-align: center; vertical-align: middle; }
+        #table-journal th { background: #f1f5f9; font-weight: 700; color: var(--primary-dark); font-size: 0.82rem; line-height: 1.25; }
         #table-journal tbody tr:nth-child(even) { background-color: #f8fafc; }
+        #table-journal .cell-sub { display: block; font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+        #table-journal .badge-cell { font-weight: 700; font-size: 0.82rem; white-space: nowrap; }
+
+        /* Cellule Performance interactive */
+        .perf-cell {
+            cursor: help;
+            position: relative;
+            outline: none;
+        }
+        .perf-cell::after {
+            content: 'ⓘ';
+            font-size: 0.72rem;
+            color: var(--primary-light);
+            margin-left: 0.25rem;
+            vertical-align: super;
+            font-weight: 400;
+            opacity: 0.75;
+        }
+        .perf-cell:hover, .perf-cell:focus {
+            background: #eff6ff !important;
+            box-shadow: inset 0 0 0 1px var(--primary-light);
+        }
+
+        /* Modale contextuelle Performance — position: fixed, toujours clippée dans l'écran */
+        #perf-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1.1rem;
+            width: 400px;
+            max-width: calc(100vw - 16px);
+            box-shadow: 0 14px 30px -8px rgba(0,0,0,0.4), 0 4px 10px -2px rgba(0,0,0,0.15);
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: var(--text-secondary);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            /* Variables pour la position de la flèche */
+            --arrow-x: 50%;
+        }
+        #perf-modal.active {
+            display: block;
+            opacity: 1;
+        }
+        /* Flèche par défaut : pointe vers le bas (modale au-dessus de la cellule) */
+        #perf-modal::before {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            left: var(--arrow-x, 50%);
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-top: 9px solid var(--primary);
+        }
+        /* Flèche inversée : pointe vers le haut (modale en dessous de la cellule) */
+        #perf-modal.below::before {
+            top: -9px;
+            bottom: auto;
+            border-top: none;
+            border-bottom: 9px solid var(--primary);
+        }
+        /* Flèche masquée si la modale a été clippée verticalement */
+        #perf-modal.no-arrow::before {
+            display: none;
+        }
+
+        #perf-modal p { margin: 0 0 0.5rem 0; }
+        #perf-modal p:last-child { margin-bottom: 0; }
+        #perf-modal .perf-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 1rem;
+            margin-bottom: 0.6rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        #perf-modal .perf-tag {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: #eff6ff;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-left: auto;
+        }
+        #perf-modal .perf-footer {
+            margin-top: 0.6rem;
+            padding-top: 0.55rem;
+            border-top: 1px dashed var(--border-light);
+            font-size: 0.79rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+        #perf-modal strong { color: var(--text-primary); }
+
+        /* Bloc de paramètres de précision */
+        .precision-panel {
+            background: white;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            width: 100%;
+        }
+        .precision-panel select {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-medium);
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+            background: #f8fafc;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        .precision-panel .sous-titre {
+            color: var(--primary-dark);
+            font-size: 0.95rem;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+        .precision-panel .hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin: 0.4rem 0 0 0;
+            line-height: 1.35;
+        }
+        .precision-panel .separateur {
+            border: none;
+            border-top: 1px dashed var(--border-light);
+            margin: 1rem 0 0.75rem;
+        }
+        .precision-panel .dual-metric {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            margin-top: 0.5rem;
+            color: var(--text-secondary);
+        }
+        .precision-panel .dual-metric > div {
+            flex: 1;
+            background: #f8fafc;
+            border-radius: var(--radius-sm);
+            padding: 0.35rem 0.5rem;
+            border: 1px solid var(--border-light);
+            text-align: center;
+        }
+        .precision-panel .dual-metric strong { color: var(--primary-dark); display: block; font-size: 0.9rem; }
+
+        /* Légende pédagogique */
+        .legende-statut {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 4px solid var(--warning);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem 1rem;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+        .legende-statut strong { color: var(--primary-dark); }
+        .legende-statut code {
+            font-family: var(--font-mono);
+            background: #f1f5f9;
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            font-size: 0.82rem;
+        }
 
         #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; }
         #overlay.active { display: block; }
@@ -440,30 +670,48 @@
                     🧭 Phase 2 : Poste de Visée et Analyse de Trajectoire
                 </h3>
                 <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-                    Ajustez vos cadrans d'Azimut et d'Élévation ci-dessous pour compenser la chute gravitationnelle et la dérive due au vent. Observez l'impact direct de vos corrections sur la trajectoire théorique de la flèche.
+                    Ajustez vos cadrans d'Azimut et d'Élévation ci-dessous pour compenser la chute gravitationnelle et la dérive due au vent. Observez l'impact direct de vos corrections sur la <strong>vue de profil</strong> (déformation de la parabole) et sur la <strong>vue de face</strong> (dérive latérale et hauteur dans le plan du blason).
                 </p>
 
                 <div class="poste-visee-layout">
                     <div class="visee-trajectoire-col">
-                        <strong style="color: var(--info);">Vue de Profil : Déformation de la parabole</strong>
+                        <strong class="vue-titre">📈 Vue de Profil : Déformation de la parabole</strong>
                         <canvas id="trajectoireCanvas" width="800" height="260" aria-label="Graphique 2D affichant la parabole de la trajectoire"></canvas>
-                        
+
+                        <strong class="vue-titre">🎯 Vue de Face : Dérive latérale & hauteur dans le plan du blason</strong>
+                        <canvas id="faceCanvas" width="560" height="420" aria-label="Vue de face depuis le pas de tir montrant la dérive latérale de la flèche dans le plan du blason"></canvas>
+                        <p class="vue-note">Projection de la trajectoire sur le plan de la cible (vue depuis le pas de tir). Les anneaux colorés représentent le blason FITA de 80 cm.</p>
+
+                        <div class="derive-analyse" id="derive-analyse"></div>
+
                         <div class="data-points-container" id="releve-points">
                             <strong style="color: var(--text-muted); margin-right: 0.5rem;">Relevé Télémétrique en vol :</strong>
-                            </div>
+                        </div>
                     </div>
 
                     <div class="visee-controles-col">
                         
-                        <div style="background: white; padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); width: 100%;">
-                            <strong style="color: var(--primary-dark); font-size: 0.95rem; display: block; margin-bottom: 0.5rem;">Précision de réglage :</strong>
-                            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                                <label style="font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                                    <input type="radio" name="stepVisee" value="0.1" checked> 0.1° (Ajustement Rapide)
-                                </label>
-                                <label style="font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                                    <input type="radio" name="stepVisee" value="0.01"> 0.01° (Ajustement Fin)
-                                </label>
+                        <div class="precision-panel">
+                            <strong class="sous-titre">🎚️ Précision de réglage (pas) :</strong>
+                            <select id="selectStepVisee" aria-label="Choix du pas de réglage des curseurs de visée">
+                                <option value="1">1° — Grossier</option>
+                                <option value="0.1" selected>0.1° — Standard</option>
+                                <option value="0.01">0.01° — Fin</option>
+                                <option value="0.001">0.001° — Très fin</option>
+                            </select>
+
+                            <hr class="separateur">
+
+                            <strong class="sous-titre">🎯 Précision intrinsèque du tireur (écart-type) :</strong>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="range" id="sliderEcartType" min="2" max="25" value="8" step="1" style="flex: 1; margin: 0;" aria-label="Écart-type de dispersion en centimètres">
+                                <span id="valeurEcartType" style="font-weight: bold; color: var(--secondary); min-width: 62px; text-align: right; font-size: 1rem;">8 cm</span>
+                            </div>
+                            <p class="hint">Plus l'écart-type est faible, plus le tireur est régulier (regroupement serré des impacts). Cette valeur est indépendante du réglage de la visée.</p>
+                            
+                            <div class="dual-metric">
+                                <div>Niveau tireur<br><strong id="labelNiveauTireur">Confirmé</strong></div>
+                                <div>Biais réglage<br><strong id="labelBiaisReglage">—</strong></div>
                             </div>
                         </div>
 
@@ -504,6 +752,14 @@
                             <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Temps de vol</span><br>
                             <strong id="valeurTemps" style="font-size: 1.4rem; color: var(--text-primary);">--</strong>
                         </div>
+                        <div class="metric-box">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Dérive latérale totale</span><br>
+                            <strong id="valeurDerive" style="font-size: 1.4rem; color: var(--info);">--</strong>
+                        </div>
+                        <div class="metric-box">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Biais systématique</span><br>
+                            <strong id="valeurBiais" style="font-size: 1.4rem; color: var(--secondary);">--</strong>
+                        </div>
                         <div class="impact-box">
                             <h4 style="margin-top:0; margin-bottom: 0.5rem; color: var(--primary-dark);">Indicateur de Zone FITA</h4>
                             <div style="font-size: 1.2rem;">
@@ -516,12 +772,12 @@
 
                     <hr style="border: none; border-top: 2px dashed var(--border-medium); margin: 2rem 0;">
                     
-                    <h4 style="color: var(--primary-dark); margin-top: 0; display: flex; align-items: center; justify-content: space-between;">
+                    <h4 style="color: var(--primary-dark); margin-top: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
                         <span>🎯 Épreuve de validation : Série de 100 flèches</span>
                         <button id="btn-simuler-tirs" class="btn-action" style="padding: 0.5rem 1.5rem; font-size: 1rem; background: var(--success);">Lancer la volée complète</button>
                     </h4>
                     <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
-                        Une fois votre réglage théorique correct, lancez la simulation incluant l'incertitude humaine et mécanique. <strong>Chaque volée sera automatiquement enregistrée dans votre Journal de Validation.</strong>
+                        Une fois votre réglage théorique correct, lancez la simulation incluant l'incertitude humaine et mécanique (écart-type paramétrable ci-dessus). <strong>Chaque volée sera automatiquement enregistrée dans votre Journal de Validation avec ses mesures individuelles.</strong>
                     </p>
 
                     <div id="resultats-tirs-box" style="display: none; background: #ffffff; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-light); text-align: center;">
@@ -553,19 +809,38 @@
                 </div>
 
                 <h3 style="margin-top: 2rem;">Journal de Validation (Automatique)</h3>
-                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">L'historique de vos tirs s'enregistre ici. Un réglage est validé lorsque le score total de la volée est strictement supérieur à 850 points.</p>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    L'historique de vos tirs s'enregistre ici avec, pour chaque volée, ses <strong>mesures individuelles</strong> (V₀, temps de vol, dérive latérale, biais), la <strong>précision intrinsèque du tireur</strong> (écart-type) et une <strong>évaluation dissociée</strong> du réglage et de la performance.
+                </p>
+
+                <div class="legende-statut">
+                    <strong>📖 Comment lire ce journal ?</strong><br>
+                    • <code>Écart-type</code> caractérise la <strong>régularité du tireur</strong> (indépendant de la visée).<br>
+                    • <code>Biais</code> = distance entre le point d'impact théorique et le centre du blason : mesure la <strong>justesse du réglage</strong>.<br>
+                    • <code>Qualité réglage</code> est calculée uniquement à partir du biais : elle est <strong>indépendante de l'écart-type</strong>. Un tireur très régulier mais mal réglé aura une mauvaise qualité de réglage (et réciproquement).<br>
+                    • <code>Performance</code> reflète le score agrégé sur 100 flèches. <strong>Survolez les qualificatifs de cette colonne pour ouvrir une modale justifiant le calcul précis.</strong><br>
+                    • <code>Tendance</code> compare le biais de cette volée à celui de la précédente.
+                </div>
+
                 <div style="overflow-x: auto;">
                     <table id="table-journal">
                         <thead>
                             <tr>
-                                <th scope="col">Volée N°</th>
-                                <th scope="col">Taille (m)</th>
-                                <th scope="col">Tension (N)</th>
-                                <th scope="col">Masse (g)</th>
-                                <th scope="col">Vent (Vit. / Dir.)</th>
-                                <th scope="col">Visée (Azimut / Élévation)</th>
-                                <th scope="col">Score total / 1000</th>
-                                <th scope="col">Statut</th>
+                                <th scope="col">Volée</th>
+                                <th scope="col">Taille<br>(m)</th>
+                                <th scope="col">Tension<br>(N)</th>
+                                <th scope="col">Masse<br>(g)</th>
+                                <th scope="col">Vent<br>(Vit. / Dir.)</th>
+                                <th scope="col">Visée<br>(Az / Él)</th>
+                                <th scope="col">Écart-type<br>(cm)</th>
+                                <th scope="col">V₀<br>(km/h)</th>
+                                <th scope="col">Temps vol<br>(s)</th>
+                                <th scope="col">Dérive lat.<br>(cm)</th>
+                                <th scope="col">Biais<br>(cm)</th>
+                                <th scope="col">Score<br>/1000</th>
+                                <th scope="col">Qualité<br>réglage</th>
+                                <th scope="col">Performance</th>
+                                <th scope="col">Tendance</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -596,8 +871,15 @@
         <button id="btn-close-copyright" class="btn-action" style="background: var(--danger); margin-top: 1.5rem; width: 100%;">Fermer</button>
     </div>
 
+    <!-- Modale contextuelle pour la justification de la Performance -->
+    <div id="perf-modal" role="tooltip" aria-live="polite" aria-hidden="true">
+        <div id="perf-modal-content"></div>
+    </div>
+
     <script>
+        // ====================================================================
         // Gestion Copyright
+        // ====================================================================
         const btnCopyright = document.getElementById('btn-copyright');
         const popupCopyright = document.getElementById('popup-copyright');
         const overlay = document.getElementById('overlay');
@@ -611,13 +893,209 @@
         overlay.addEventListener('click', closePopup);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && popupCopyright.classList.contains('active')) closePopup(); });
 
+        // ====================================================================
+        // Modale contextuelle « Performance »
+        // Positionnement contraint : la modale reste toujours dans l'écran.
+        // ====================================================================
+        const perfModal = document.getElementById('perf-modal');
+        const perfModalContent = document.getElementById('perf-modal-content');
+        let perfModalCloseTimer = null;
+
+        const PERF_MARGIN = 8;   // Marge minimale par rapport aux bords de l'écran
+        const PERF_GAP = 14;     // Espace entre la cellule et la modale
+        const ARROW_PAD = 14;    // Marge latérale minimale pour la flèche dans la modale
+
+        function showPerfModal(cell, perfData) {
+            if (perfModalCloseTimer) { clearTimeout(perfModalCloseTimer); perfModalCloseTimer = null; }
+
+            perfModalContent.innerHTML = `
+                <div class="perf-header">
+                    <span>${perfData.label}</span>
+                    <span class="perf-tag">Justification</span>
+                </div>
+                ${perfData.raison}
+            `;
+
+            // Réinitialiser les styles potentiellement modifiés
+            perfModal.style.maxHeight = '';
+            perfModal.style.overflowY = '';
+            perfModal.style.visibility = 'hidden';
+            perfModal.classList.remove('below', 'no-arrow');
+            perfModal.style.setProperty('--arrow-x', '50%');
+
+            // Rendre la modale visible hors-écran pour mesurer ses dimensions réelles
+            perfModal.style.top = '0px';
+            perfModal.style.left = '0px';
+            perfModal.classList.add('active');
+            perfModal.setAttribute('aria-hidden', 'false');
+
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+
+            const rect = cell.getBoundingClientRect();
+            let modalRect = perfModal.getBoundingClientRect();
+
+            // --- Contrainte de hauteur : si la modale dépasse l'écran, on la rend scrollable ---
+            const availableHeight = vh - 2 * PERF_MARGIN;
+            if (modalRect.height > availableHeight) {
+                perfModal.style.maxHeight = availableHeight + 'px';
+                perfModal.style.overflowY = 'auto';
+                modalRect = perfModal.getBoundingClientRect();
+            }
+
+            const modalW = modalRect.width;
+            const modalH = modalRect.height;
+
+            // --- Position horizontale : centrée sur la cellule, puis clampée ---
+            let left = rect.left + rect.width / 2 - modalW / 2;
+            if (left < PERF_MARGIN) left = PERF_MARGIN;
+            if (left + modalW > vw - PERF_MARGIN) left = vw - PERF_MARGIN - modalW;
+            if (left < PERF_MARGIN) left = PERF_MARGIN; // sécurité si modale plus large que l'écran
+
+            // --- Position verticale : au-dessus si possible, sinon en dessous, sinon clamp ---
+            let top;
+            let placeBelow = false;
+            let clippedVertically = false;
+
+            const topAbove = rect.top - modalH - PERF_GAP;
+            const bottomBelow = rect.bottom + PERF_GAP;
+
+            if (topAbove >= PERF_MARGIN) {
+                // Cas idéal : assez de place au-dessus
+                top = topAbove;
+            } else if (bottomBelow + modalH <= vh - PERF_MARGIN) {
+                // Assez de place en dessous
+                top = bottomBelow;
+                placeBelow = true;
+            } else {
+                // Pas assez de place ni au-dessus ni en dessous : on clampe et on masque la flèche
+                clippedVertically = true;
+                const espaceAuDessus = rect.top - PERF_MARGIN;
+                const espaceEnDessous = (vh - PERF_MARGIN) - rect.bottom;
+
+                if (espaceEnDessous >= espaceAuDessus) {
+                    top = rect.bottom + PERF_GAP;
+                    if (top + modalH > vh - PERF_MARGIN) top = vh - PERF_MARGIN - modalH;
+                    placeBelow = true;
+                } else {
+                    top = rect.top - modalH - PERF_GAP;
+                    if (top < PERF_MARGIN) top = PERF_MARGIN;
+                }
+
+                // Sécurité finale : on s'assure que la modale reste dans l'écran
+                if (top < PERF_MARGIN) top = PERF_MARGIN;
+                if (top + modalH > vh - PERF_MARGIN) top = vh - PERF_MARGIN - modalH;
+            }
+
+            if (placeBelow) perfModal.classList.add('below');
+            if (clippedVertically) perfModal.classList.add('no-arrow');
+
+            perfModal.style.top = top + 'px';
+            perfModal.style.left = left + 'px';
+            perfModal.style.visibility = 'visible';
+
+            // --- Position de la flèche (uniquement si non clippée verticalement) ---
+            if (!clippedVertically) {
+                const arrowX = rect.left + rect.width / 2 - left;
+                const arrowMin = ARROW_PAD;
+                const arrowMax = modalW - ARROW_PAD;
+                const arrowClamped = Math.max(arrowMin, Math.min(arrowMax, arrowX));
+                perfModal.style.setProperty('--arrow-x', arrowClamped + 'px');
+            }
+        }
+
+        function hidePerfModal() {
+            perfModal.classList.remove('active');
+            perfModal.setAttribute('aria-hidden', 'true');
+        }
+
+        function scheduleHidePerfModal() {
+            if (perfModalCloseTimer) clearTimeout(perfModalCloseTimer);
+            perfModalCloseTimer = setTimeout(hidePerfModal, 80);
+        }
+
+        // Masquer au scroll / resize (la position deviendrait obsolète)
+        window.addEventListener('scroll', hidePerfModal, true);
+        window.addEventListener('resize', hidePerfModal);
+
+        // ====================================================================
         // Variables globales
+        // ====================================================================
         let pointImpactX_cm = 0;
         let pointImpactY_cm = 0;
         let previousDistanceCentre = null;
         let compteurVolee = 0;
+        let previousBiais = null;
 
-        // --- DESSIN DU GRAPHIQUE DE TRAJECTOIRE DE PROFIL ---
+        let ecartTypeTir = 8;
+
+        let currentV0Kmh = 0;
+        let currentTempsVol = 0;
+        let currentDeriveLatCm = 0;
+        let currentDeriveVentCm = 0;
+        let currentBiaisReglage = 0;
+
+        function getDecimalesFromStep(stepValue) {
+            const step = parseFloat(stepValue);
+            if (step >= 1) return 0;
+            if (step >= 0.1) return 1;
+            if (step >= 0.01) return 2;
+            return 3;
+        }
+
+        function getNiveauTireur(ecart) {
+            if (ecart <= 4) return { label: "Élite", color: "var(--success)" };
+            if (ecart <= 7) return { label: "Confirmé", color: "#16a34a" };
+            if (ecart <= 12) return { label: "Intermédiaire", color: "var(--warning)" };
+            if (ecart <= 18) return { label: "Débutant", color: "#ea580c" };
+            return { label: "Novice", color: "var(--danger)" };
+        }
+
+        function getQualiteReglage(biais) {
+            if (biais <= 2)   return { label: "🎯 Parfait",   color: "var(--success)", bg: "#ecfdf5" };
+            if (biais <= 5)   return { label: "✅ Excellent",  color: "var(--success)", bg: "#ecfdf5" };
+            if (biais <= 10)  return { label: "🟢 Bon",        color: "#16a34a",         bg: "#f0fdf4" };
+            if (biais <= 20)  return { label: "🟡 Moyen",      color: "var(--warning)", bg: "#fffbeb" };
+            if (biais <= 40)  return { label: "🟠 Faible",     color: "#ea580c",         bg: "#fff7ed" };
+            return              { label: "🔴 Mauvais",    color: "var(--danger)",   bg: "#fef2f2" };
+        }
+
+        // ====================================================================
+        // Évaluation enrichie de la Performance (avec justification détaillée)
+        // ====================================================================
+        const PERF_SEUILS = [
+            { min: 950, label: "🏆 Exceptionnel", color: "var(--success)", desc: "niveau maximal atteint" },
+            { min: 850, label: "✅ Validé",       color: "var(--success)", desc: "seuil de validation franchi" },
+            { min: 700, label: "🟡 Passable",     color: "var(--warning)", desc: "sous le seuil de validation" },
+            { min: 500, label: "🟠 Insuffisant",  color: "#ea580c",        desc: "performance faible" },
+            { min: 0,   label: "❌ Échoué",       color: "var(--danger)",  desc: "performance très faible" }
+        ];
+
+        function getPerformance(score) {
+            const avg = score / 100;
+            const niveau = PERF_SEUILS.find(s => score >= s.min);
+            const suivant = PERF_SEUILS.find(s => s.min > score);
+            const manque = suivant ? suivant.min - score : 0;
+            const bonus = score - niveau.min;
+
+            let raison = '';
+            raison += `<p><strong>Score total de la volée :</strong> ${score} / 1000 &nbsp;<span style="color: var(--text-muted);">(soit une moyenne de <strong>${avg.toFixed(2)} pt/flèche</strong> sur 100 tirs)</span>.</p>`;
+            raison += `<p><strong>Palier atteint :</strong> ${niveau.label} — seuil <code style="font-family: var(--font-mono); background: #f1f5f9; padding: 0.1rem 0.35rem; border-radius: 4px;">score ≥ ${niveau.min}</code> (${niveau.desc}). <em style="color: var(--text-muted);">Marge au-dessus du seuil : +${bonus} pt${bonus > 1 ? 's' : ''}.</em></p>`;
+
+            if (suivant) {
+                raison += `<p><strong>Palier supérieur :</strong> ${suivant.label} à <code style="font-family: var(--font-mono); background: #f1f5f9; padding: 0.1rem 0.35rem; border-radius: 4px;">${suivant.min} pts</code> → il manque <strong>${manque} pt${manque > 1 ? 's' : ''}</strong> (soit ${(manque/100).toFixed(2)} pt/flèche).</p>`;
+            } else {
+                raison += `<p><strong>Palier maximal atteint.</strong> Aucun palier supérieur n'existe dans le barème.</p>`;
+            }
+
+            raison += `<div class="perf-footer">📖 <strong>Barème des paliers :</strong> ≥ 950 Exceptionnel · ≥ 850 Validé · ≥ 700 Passable · ≥ 500 Insuffisant · &lt; 500 Échoué.<br>Cette performance agrège à la fois la qualité du réglage (biais) et la régularité du tireur (écart-type).</div>`;
+
+            return { label: niveau.label, color: niveau.color, raison: raison, seuil: niveau.min };
+        }
+
+        // ====================================================================
+        // Dessin — Vue de profil
+        // ====================================================================
         function drawTrajectoire(points, h_cible, cibleAtteinte, y_50_m) {
             const c = document.getElementById('trajectoireCanvas');
             const ctx = c.getContext('2d');
@@ -626,14 +1104,12 @@
             
             ctx.clearRect(0, 0, W, H);
             
-            // Echelles d'affichage
             const xMax = 52; 
             const yMax = 4;  
             
             const pxX = m => (m / xMax) * W;
             const pxY = m => H - (m / yMax) * H; 
             
-            // Grille de fond
             ctx.strokeStyle = '#e2e8f0';
             ctx.lineWidth = 1;
             for(let i=0; i<=50; i+=5) {
@@ -647,11 +1123,9 @@
                 if (j > 0) ctx.fillText(j + 'm', 5, pxY(j) - 5);
             }
             
-            // Sol
             ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(0, pxY(0)); ctx.lineTo(W, pxY(0)); ctx.stroke();
             
-            // Cible et support
             ctx.fillStyle = '#cbd5e1'; 
             ctx.fillRect(pxX(50) - 2, pxY(h_cible - 0.4), 4, pxY(0) - pxY(h_cible - 0.4));
             
@@ -660,7 +1134,6 @@
             ctx.fillStyle = '#fde047'; 
             ctx.fillRect(pxX(50) - 3, pxY(h_cible + 0.08), 6, (0.16 * H / yMax));
             
-            // Tracé de la Parabole
             if (points.length > 0) {
                 ctx.beginPath();
                 ctx.moveTo(pxX(points[0].x), pxY(points[0].y));
@@ -690,12 +1163,172 @@
                 if (!cibleAtteinte && last.x > 50 && y_50_m > 0) {
                     ctx.fillStyle = '#dc2626';
                     ctx.font = 'bold 13px Inter';
-                    ctx.fillText("Trajectoire hors-cible (déviation latérale invisible en 2D) !", pxX(20), pxY(Math.max(y_50_m, 1)) - 15);
+                    ctx.fillText("Trajectoire hors-cible !", pxX(20), pxY(Math.max(y_50_m, 1)) - 15);
                 }
             }
         }
 
-        // --- DESSIN DE LA CIBLE DE FACE ---
+        // ====================================================================
+        // Dessin — Vue de face
+        // ====================================================================
+        function drawFace(data) {
+            const c = document.getElementById('faceCanvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            const W = c.width, H = c.height;
+            const cx = W / 2, cy = H / 2;
+            const pxPerCm = 3.5;
+
+            const pxX = cm => cx + cm * pxPerCm;
+            const pxY = cm => cy - cm * pxPerCm;
+
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = '#fdfdff';
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = '#eaf0f7';
+            ctx.lineWidth = 1;
+            for (let cm = -80; cm <= 80; cm += 10) {
+                if (cm === 0) continue;
+                ctx.beginPath(); ctx.moveTo(pxX(cm), 0); ctx.lineTo(pxX(cm), H); ctx.stroke();
+            }
+            for (let cm = -60; cm <= 60; cm += 10) {
+                if (cm === 0) continue;
+                ctx.beginPath(); ctx.moveTo(0, pxY(cm)); ctx.lineTo(W, pxY(cm)); ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+
+            const rings = [
+                { r: 40, c: '#ffffff', s: '#334155', lw: 2 },
+                { r: 32, c: '#1f2937', s: '#ffffff', lw: 1 },
+                { r: 24, c: '#3b82f6', s: '#ffffff', lw: 1 },
+                { r: 16, c: '#ef4444', s: '#ffffff', lw: 1 },
+                { r: 8,  c: '#fde047', s: '#1f2937', lw: 1 }
+            ];
+            rings.forEach(ring => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, ring.r * pxPerCm, 0, 2 * Math.PI);
+                ctx.fillStyle = ring.c;
+                ctx.fill();
+                ctx.strokeStyle = ring.s;
+                ctx.lineWidth = ring.lw;
+                ctx.stroke();
+            });
+
+            ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy);
+            ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8);
+            ctx.stroke();
+
+            const pts = data.points || [];
+            if (pts.length > 1) {
+                ctx.beginPath();
+                for (let i = 0; i < pts.length; i++) {
+                    const sx = pxX(pts[i].z * 100);
+                    const sy = pxY((pts[i].y - data.h_cible) * 100);
+                    if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                }
+                ctx.strokeStyle = 'rgba(30, 64, 175, 0.42)';
+                ctx.lineWidth = 3;
+                ctx.lineJoin = 'round';
+                ctx.setLineDash([8, 5]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            (data.relevePts || []).forEach(p => {
+                const sx = pxX(p.z * 100);
+                const sy = pxY((p.y - data.h_cible) * 100);
+                if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) return;
+
+                ctx.beginPath();
+                ctx.arc(sx, sy, 5, 0, 2 * Math.PI);
+                ctx.fillStyle = '#3b82f6';
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#1e40af';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                const labelY = (sy - 11 < 12) ? sy + 18 : sy - 11;
+                ctx.fillText(Math.round(p.x) + ' m', sx, labelY);
+            });
+
+            const rawX = pxX(data.impactXcm);
+            const rawY = pxY(data.impactYcm);
+            const clampedX = Math.max(10, Math.min(W - 10, rawX));
+            const clampedY = Math.max(10, Math.min(H - 10, rawY));
+            const estClampe = (clampedX !== rawX || clampedY !== rawY);
+
+            if (!estClampe) {
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(clampedX, clampedY); ctx.lineTo(clampedX, cy);
+                ctx.moveTo(clampedX, clampedY); ctx.lineTo(cx, clampedY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#dc2626';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                const midX = (clampedX + cx) / 2;
+                ctx.fillText(data.impactXcm.toFixed(1) + ' cm', midX, cy + (clampedY < cy ? -8 : 18));
+            }
+
+            ctx.beginPath();
+            ctx.arc(clampedX, clampedY, 8, 0, 2 * Math.PI);
+            ctx.fillStyle = estClampe ? '#f87171' : (data.cibleAtteinte ? '#22c55e' : '#dc2626');
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.fillStyle = estClampe ? '#b91c1c' : (data.cibleAtteinte ? '#065f46' : '#b91c1c');
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(estClampe ? 'Impact (hors cadre)' : 'Impact théorique',
+                         clampedX, clampedY > H / 2 ? clampedY - 16 : clampedY + 22);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            for (let cm = -80; cm <= 80; cm += 20) {
+                if (cm === 0) continue;
+                ctx.fillText(cm, pxX(cm), H - 6);
+            }
+            ctx.textAlign = 'left';
+            for (let cm = -40; cm <= 40; cm += 20) {
+                if (cm === 0) continue;
+                ctx.fillText(cm, 6, pxY(cm) + 3);
+            }
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('👁 Vue depuis le pas de tir', 12, 20);
+            ctx.textAlign = 'right';
+            ctx.fillText('Dérive latérale → (cm)', W - 12, H - 20);
+            ctx.save();
+            ctx.translate(16, H / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.textAlign = 'center';
+            ctx.fillText('Hauteur relative au centre (cm)', 0, 0);
+            ctx.restore();
+        }
+
+        // ====================================================================
+        // Dessin — Cible de face (résultats de volée)
+        // ====================================================================
         function drawCible(impacts = []) {
             const cCanvas = document.getElementById('cibleCanvas');
             const cCtx = cCanvas.getContext('2d');
@@ -749,7 +1382,9 @@
 
         drawCible();
 
-        // Moteur Physique Réaliste 3D
+        // ====================================================================
+        // Moteur physique
+        // ====================================================================
         const sliderTaille = document.getElementById('sliderTaille');
         const sliderButee = document.getElementById('sliderButee');
         const sliderMasse = document.getElementById('sliderMasse');
@@ -758,13 +1393,27 @@
         const sliderAzimut = document.getElementById('sliderAzimut');
         const sliderElevation = document.getElementById('sliderElevation');
 
-        // Gestion de la précision des sliders de visée
-        document.querySelectorAll('input[name="stepVisee"]').forEach(radio => {
-            radio.addEventListener('change', function() {
-                document.getElementById('sliderAzimut').step = this.value;
-                document.getElementById('sliderElevation').step = this.value;
-                calculerPhysique(); // Forcer la mise à jour de l'affichage textuel
-            });
+        const selectStepVisee = document.getElementById('selectStepVisee');
+        const sliderEcartType = document.getElementById('sliderEcartType');
+        const valeurEcartType = document.getElementById('valeurEcartType');
+        const labelNiveauTireur = document.getElementById('labelNiveauTireur');
+        const labelBiaisReglage = document.getElementById('labelBiaisReglage');
+
+        sliderAzimut.step = selectStepVisee.value;
+        sliderElevation.step = selectStepVisee.value;
+
+        selectStepVisee.addEventListener('change', function() {
+            sliderAzimut.step = this.value;
+            sliderElevation.step = this.value;
+            calculerPhysique();
+        });
+
+        sliderEcartType.addEventListener('input', function() {
+            ecartTypeTir = parseFloat(this.value);
+            valeurEcartType.textContent = this.value + ' cm';
+            const niveau = getNiveauTireur(ecartTypeTir);
+            labelNiveauTireur.textContent = niveau.label;
+            labelNiveauTireur.style.color = niveau.color;
         });
 
         function calculerPhysique() {
@@ -802,7 +1451,6 @@
             let h0 = tailleTireur * 0.85; 
             let h_cible = 1.30; 
             
-            // --- 1. Calcul des données d'impact au croisement de la cible (X = 50m) ---
             let t_50 = 0, vx_50 = v0x, x_50 = 0;
             while(x_50 < distanceCible && t_50 < 5) {
                 let vitesseRelative = vx_50 + ventFace; 
@@ -824,12 +1472,17 @@
             let distanceCentre = Math.sqrt(pointImpactX_cm * pointImpactX_cm + pointImpactY_cm * pointImpactY_cm);
             let cibleAtteinte = (distanceCentre <= 40 && y_final_metres >= 0);
 
-            // --- 2. Génération des points pour le tracé graphique et la modélisation ---
+            currentV0Kmh = v0 * 3.6;
+            currentTempsVol = tempsDeVolReel;
+            currentDeriveLatCm = pointImpactX_cm;
+            currentDeriveVentCm = deriveVentMetres * 100;
+            currentBiaisReglage = distanceCentre;
+
             let trajectoirePts = [];
             let relevePts = [];
             let nextTargetX = 0;
             
-            trajectoirePts.push({x: 0, y: h0});
+            trajectoirePts.push({x: 0, y: h0, z: 0});
             let t = 0; let x = 0; let vx = v0x;
 
             while (t < 5) {
@@ -840,64 +1493,85 @@
                 t += dt;
                 
                 let y_current = h0 + (v0y_vertical * t) - (0.5 * gravite * t * t);
+                let z_current = x * Math.tan(beta) + ventLat * (t - x / v0x);
                 
-                // Relevé des points (0, 10, 20, 30, 40) en évitant 50m
                 if (x >= nextTargetX && nextTargetX <= 40) {
-                    relevePts.push({x: x, y: y_current});
+                    relevePts.push({x: x, y: y_current, z: z_current});
                     nextTargetX += 10;
                 }
 
-                // S'arrête si elle touche le sol
                 if (y_current <= 0) {
-                    trajectoirePts.push({x: x, y: 0});
+                    trajectoirePts.push({x: x, y: 0, z: z_current});
                     break;
                 }
                 
-                // S'arrête nette si elle heurte le blason (Cible Atteinte)
                 if (cibleAtteinte && x >= distanceCible) {
-                    trajectoirePts.push({x: distanceCible, y: y_final_metres});
+                    trajectoirePts.push({x: distanceCible, y: y_final_metres, z: z_current});
                     break;
                 }
 
-                // Continue de voler jusqu'à 52m si elle a raté le blason latéralement ou en hauteur
                 if (!cibleAtteinte && x >= 52) {
-                    trajectoirePts.push({x: x, y: y_current});
+                    trajectoirePts.push({x: x, y: y_current, z: z_current});
                     break;
                 }
 
-                trajectoirePts.push({x: x, y: y_current});
+                trajectoirePts.push({x: x, y: y_current, z: z_current});
             }
             
-            // Mise à jour du Canvas de Profil
             drawTrajectoire(trajectoirePts, h_cible, cibleAtteinte, y_final_metres);
+
+            drawFace({
+                points: trajectoirePts,
+                relevePts: relevePts,
+                h_cible: h_cible,
+                impactXcm: pointImpactX_cm,
+                impactYcm: pointImpactY_cm,
+                cibleAtteinte: cibleAtteinte
+            });
+
+            const deriveBox = document.getElementById('derive-analyse');
+            const signe = v => (v > 0 ? '+' : '');
+            const couleurVent = ventLat > 0.05 ? 'var(--info)' : (ventLat < -0.05 ? 'var(--info)' : 'var(--text-muted)');
+            deriveBox.innerHTML = `
+                <div class="derive-chip"><strong>Décalage visée :</strong> ${signe(decalageViseeMetres*100)}${(decalageViseeMetres*100).toFixed(1)} cm</div>
+                <div class="derive-chip chip-vent"><strong>Dérive vent :</strong> <span style="color:${couleurVent}">${signe(deriveVentMetres*100)}${(deriveVentMetres*100).toFixed(1)} cm</span></div>
+                <div class="derive-chip chip-total"><strong>Total latéral :</strong> ${signe(pointImpactX_cm)}${pointImpactX_cm.toFixed(1)} cm</div>
+            `;
             
-            // Mise à jour des points de relevé
             const conteneurPoints = document.getElementById('releve-points');
             conteneurPoints.innerHTML = '<strong style="color: var(--text-muted); margin-right: 0.5rem;">Relevé Télémétrique en vol :</strong>';
             relevePts.forEach(pt => {
                 let div = document.createElement('div');
                 div.className = 'data-point';
-                div.innerHTML = `X: ${Math.round(pt.x)}m | Y: ${pt.y.toFixed(2)}m`;
+                div.innerHTML = `X: ${Math.round(pt.x)}m | Y: ${pt.y.toFixed(2)}m | Dérive: ${signe(pt.z*100)}${(pt.z*100).toFixed(1)}cm`;
                 conteneurPoints.appendChild(div);
             });
 
-            // Interface Statut
-            document.getElementById('valeurVitesse').textContent = (v0 * 3.6).toFixed(1) + " km/h";
-            document.getElementById('valeurTemps').textContent = tempsDeVolReel.toFixed(2) + " s";
+            document.getElementById('valeurVitesse').textContent = currentV0Kmh.toFixed(1) + " km/h";
+            document.getElementById('valeurTemps').textContent = currentTempsVol.toFixed(2) + " s";
+            document.getElementById('valeurDerive').textContent = signe(currentDeriveLatCm) + currentDeriveLatCm.toFixed(1) + " cm";
+            document.getElementById('valeurBiais').textContent = currentBiaisReglage.toFixed(1) + " cm";
+            labelBiaisReglage.textContent = currentBiaisReglage.toFixed(1) + " cm";
+
+            const niveau = getNiveauTireur(ecartTypeTir);
+            labelNiveauTireur.textContent = niveau.label;
+            labelNiveauTireur.style.color = niveau.color;
 
             let elStatut = document.getElementById('statutImpact');
             let elMessage = document.getElementById('messageValidation');
             let elTendance = document.getElementById('tendanceImpact');
+
+            const qualite = getQualiteReglage(currentBiaisReglage);
             
             if (cibleAtteinte) {
                 elStatut.textContent = "🎯 BLASON ATTEINT";
                 elStatut.style.color = "var(--success)";
-                elMessage.innerHTML = "La flèche atteint la cible de 80 cm. Lancez une série de tirs pour analyser finement votre réglage !";
+                elMessage.innerHTML = `Réglage : <strong style="color:${qualite.color}">${qualite.label}</strong> (biais ${currentBiaisReglage.toFixed(1)} cm). Lancez une série de tirs pour analyser finement votre réglage !`;
                 elMessage.style.color = "var(--text-secondary)";
             } else {
                 elStatut.textContent = "❌ HORS CIBLE";
                 elStatut.style.color = "var(--danger)";
-                elMessage.innerHTML = "La flèche est complètement hors cible. Modifiez vos cadrans de visée avant de lancer la série de validation.";
+                elMessage.innerHTML = `Réglage : <strong style="color:${qualite.color}">${qualite.label}</strong> (biais ${currentBiaisReglage.toFixed(1)} cm). Modifiez vos cadrans de visée avant de lancer la série de validation.`;
                 elMessage.style.color = "var(--warning)";
             }
 
@@ -920,9 +1594,8 @@
             else if(ventDirection > 225 && ventDirection <= 315) textDirVent = "Latéral Gauche";
             document.getElementById('valeurVentDirText').textContent = `${textDirVent} (${ventDirection}°)`;
 
-            // Gestion de l'affichage des décimales en fonction du mode choisi
-            let stepActuel = document.querySelector('input[name="stepVisee"]:checked').value;
-            let decimales = stepActuel === "0.01" ? 2 : 1;
+            let stepActuel = selectStepVisee.value;
+            let decimales = getDecimalesFromStep(stepActuel);
 
             document.getElementById('aiguilleAzimut').style.transform = `rotate(${azimutDeg * 3}deg)`; 
             document.getElementById('valeurAzimutText').textContent = `${azimutDeg > 0 ? 'Droite' : (azimutDeg < 0 ? 'Gauche' : 'Centre')} (${Math.abs(azimutDeg).toFixed(decimales)}°)`;
@@ -950,17 +1623,27 @@
             return z0 * stdDev + mean;
         }
 
-        // --- SIMULATION ET ENREGISTREMENT AUTOMATIQUE ---
+        // ====================================================================
+        // Simulation et enregistrement
+        // ====================================================================
         document.getElementById('btn-simuler-tirs').addEventListener('click', function() {
             let resultats = { 10: 0, 9: 0, 8: 0, 7: 0, 6: 0, 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0 };
             let scoreTotal = 0;
-            let ecartType = 8; 
+            let ecartType = ecartTypeTir;
             let listeImpacts = [];
 
-            // 1. Simulation des 100 tirs
+            const volEcartType = ecartTypeTir;
+            const volV0 = currentV0Kmh;
+            const volTemps = currentTempsVol;
+            const volDeriveLat = currentDeriveLatCm;
+            const volDeriveVent = currentDeriveVentCm;
+            const volBiais = currentBiaisReglage;
+            const volImpactX = pointImpactX_cm;
+            const volImpactY = pointImpactY_cm;
+
             for (let i = 0; i < 100; i++) {
-                let tir_x = randomNormal(pointImpactX_cm, ecartType);
-                let tir_y = randomNormal(pointImpactY_cm, ecartType);
+                let tir_x = randomNormal(volImpactX, ecartType);
+                let tir_y = randomNormal(volImpactY, ecartType);
                 let distance_centre = Math.sqrt(tir_x*tir_x + tir_y*tir_y);
 
                 let points = 0;
@@ -981,7 +1664,6 @@
                 listeImpacts.push({x: tir_x, y: tir_y});
             }
 
-            // 2. Affichage des résultats
             document.getElementById('resultats-tirs-box').style.display = 'block';
             document.getElementById('score-total').textContent = scoreTotal;
             drawCible(listeImpacts);
@@ -990,46 +1672,76 @@
                 document.getElementById('cpt-' + p).textContent = resultats[p];
             }
 
-            // 3. Enregistrement automatique dans le journal
             compteurVolee++;
             let tbody = document.getElementById('table-journal').querySelector('tbody');
             let row = tbody.insertRow();
             
-            // Récupération des variables du formulaire
             let tailleActuelle = document.getElementById('sliderTaille').value;
             let tensionActuelle = document.getElementById('sliderButee').value;
             let masseActuelle = document.getElementById('sliderMasse').value;
             let ventVitActuel = document.getElementById('sliderVentVitesse').value;
             let ventDirDegActuel = document.getElementById('sliderVentDirection').value;
             
-            let stepActuel = document.querySelector('input[name="stepVisee"]:checked').value;
-            let decimales = stepActuel === "0.01" ? 2 : 1;
+            let stepActuel = selectStepVisee.value;
+            let decimales = getDecimalesFromStep(stepActuel);
             let azimutActuel = parseFloat(document.getElementById('sliderAzimut').value).toFixed(decimales);
             let elevationActuelle = parseFloat(document.getElementById('sliderElevation').value).toFixed(decimales);
             
-            // Traduction de l'angle du vent en texte pour le log
             let textDirVentLog = "Face";
             if(ventDirDegActuel > 45 && ventDirDegActuel <= 135) textDirVentLog = "Lat. Droit";
             else if(ventDirDegActuel > 135 && ventDirDegActuel <= 225) textDirVentLog = "Dos";
             else if(ventDirDegActuel > 225 && ventDirDegActuel <= 315) textDirVentLog = "Lat. Gauche";
 
-            let estValide = scoreTotal >= 850;
-            let badgeValidation = estValide 
-                ? '<span style="background:var(--success); color:white; padding:0.3rem 0.6rem; border-radius:4px; font-weight:bold; font-size:0.9rem;">✅ Validé</span>' 
-                : '<span style="background:var(--danger); color:white; padding:0.3rem 0.6rem; border-radius:4px; font-weight:bold; font-size:0.9rem;">❌ Échoué</span>';
+            const qualite = getQualiteReglage(volBiais);
+            const perf = getPerformance(scoreTotal);
+            const niveau = getNiveauTireur(volEcartType);
+
+            let tendanceHtml = '<span style="color:var(--text-muted); font-size:1.1rem;">—</span>';
+            if (previousBiais !== null) {
+                const diff = volBiais - previousBiais;
+                if (Math.abs(diff) < 0.5) {
+                    tendanceHtml = '<span style="color:var(--text-muted);">→ Stable</span>';
+                } else if (diff < 0) {
+                    tendanceHtml = `<span style="color:var(--success);">↑ Amélioration</span><span class="cell-sub">(${diff.toFixed(1)} cm)</span>`;
+                } else {
+                    tendanceHtml = `<span style="color:var(--danger);">↓ Régression</span><span class="cell-sub">(+${diff.toFixed(1)} cm)</span>`;
+                }
+            }
+            previousBiais = volBiais;
+
+            const signe = v => (v > 0 ? '+' : '');
 
             row.innerHTML = `
                 <td style="font-weight:bold;">${compteurVolee}</td>
-                <td>${tailleActuelle} m</td>
-                <td>${tensionActuelle} N</td>
-                <td>${masseActuelle} g</td>
-                <td style="font-family: var(--font-mono); font-size:0.9rem;">${ventVitActuel} km/h <br> ${textDirVentLog} (${ventDirDegActuel}°)</td>
-                <td style="font-family: var(--font-mono); font-size:0.9rem;">Az: ${azimutActuel}° <br> El: ${elevationActuelle}°</td>
-                <td style="font-weight:bold; font-size: 1.1rem; color: var(--primary-dark);">${scoreTotal}</td>
-                <td>${badgeValidation}</td>
+                <td>${tailleActuelle}</td>
+                <td>${tensionActuelle}</td>
+                <td>${masseActuelle}</td>
+                <td style="font-family: var(--font-mono); font-size:0.78rem;">${ventVitActuel} km/h<span class="cell-sub">${textDirVentLog} (${ventDirDegActuel}°)</span></td>
+                <td style="font-family: var(--font-mono); font-size:0.78rem;">Az: ${azimutActuel}°<span class="cell-sub">El: ${elevationActuelle}°</span></td>
+                <td style="font-weight:bold; color:${niveau.color};">${volEcartType} cm<span class="cell-sub">${niveau.label}</span></td>
+                <td style="font-family: var(--font-mono);">${volV0.toFixed(1)}</td>
+                <td style="font-family: var(--font-mono);">${volTemps.toFixed(2)}</td>
+                <td style="font-family: var(--font-mono); color:var(--info);">${signe(volDeriveLat)}${volDeriveLat.toFixed(1)}<span class="cell-sub">vent: ${signe(volDeriveVent)}${volDeriveVent.toFixed(1)}</span></td>
+                <td style="font-family: var(--font-mono); font-weight:bold;">${volBiais.toFixed(1)}</td>
+                <td style="font-weight:bold; font-size: 1rem; color: var(--primary-dark);">${scoreTotal}</td>
+                <td class="badge-cell" style="color:${qualite.color}; background:${qualite.bg};">${qualite.label}</td>
+                <td class="badge-cell perf-cell" style="color:${perf.color};" tabindex="0" aria-describedby="perf-modal">${perf.label}</td>
+                <td class="badge-cell">${tendanceHtml}</td>
             `;
+
+            // --- Branchement de la modale contextuelle sur la cellule Performance ---
+            const perfCell = row.querySelector('.perf-cell');
+            if (perfCell) {
+                perfCell.addEventListener('mouseenter', () => showPerfModal(perfCell, perf));
+                perfCell.addEventListener('mouseleave', scheduleHidePerfModal);
+                perfCell.addEventListener('focus', () => showPerfModal(perfCell, perf));
+                perfCell.addEventListener('blur', hidePerfModal);
+            }
         });
 
+        // ====================================================================
+        // Dessin de l'arc 3D (canvas supérieur)
+        // ====================================================================
         const arcCanvas = document.getElementById('arcCanvas');
         const ctxArc = arcCanvas.getContext('2d');
 
@@ -1129,4 +1841,3 @@
     </script>
 </body>
 </html>
-​​​​​‍‎​​‎​‌​‎‎‌‌‍‌‌​​‎‍​‎​​​‍​​​‍​‌​‍‌‍​‌​‍​​​​​​‌‍​​‌‍‌‍‍​‌‎‎​‌‍‌‍‌‍‌‌‌‎​​‌‎​‌‌‍‎​‌‍‍‍‌‎‌‌‌‍‎‎​‌​‍‌‍‌‍‌‌​‎‌​​‎‌‎‍‌​​‌‌​‎‍‍​‎‎‎​‍‍‌​‍‎​‌‎‌‌‌‍​​‌‎‌‎‌‍‎​​​‌​​​​​​‌​‍​​‌‍‌‍‎‎‌‎‎‌‌‍‎​‌‍‌​‌‎​‌‌‎​‎‌‍​‍‌‍‌​‌‎‎‌‌‎‎‎‌​‍‎‌‌​‌‌‌‎​‌‌‍​‌‎‌‎​‍​​​‎‍‍​‍​‌​‍​‌​‎‍‍​‌‌‌​‎‌‌​‍‍​​‎‎‍‌‌‍‎‌‌‎​​‌‎​‌‌‌‌​‎‌‍​‍​​‌‎‎‎​‎‎‎​‍‎​​‍​​​‎​​​‎‎​​‍‌‍​‎‍‍​‌​‍‌‌‍‌‌‌‎​‌​​‍​‎‎​​‎‎‎​‎‍‎​‎‍‍​‎‌‍​‍​‍​‎‍‎​‍‌‍‌‍‌‌​‍‍‎‌‌‎‌‌​‌‌‌​‌‍‌‌​‎‌‎‍‌​‍‎‍​‎​​​‎‎‍​‍‍​​‍‌‍​‍‌‎​‎​‌​‍‎​​‎‎‍‌‌‎‍‌‌‍‌‌​​‌‌‌‌‎​‍‎‌​‍‌​​‎​​​‎‎‌‌‍‌‌​‍‌‎​‍​​‌‎​‍​‍‌‍​‎​​‌‌‎​‌​‌​‌‌‌‎‌‌‍​​‍‎​‌‍‎‌​‍‎‍​‍‌‍​‍​​‌‍​‎​‎‌‍​‎‌‎‌‍‌‌​‍‎​‌‌‎‌‌‌‍‌‌​‌‍​‌‌‍​‍‍‌​‍‎​​‍‎‌​‍‌‎​‍‎​​‍‌‍​‎‍‌​‎‎‍​‍​​​‎​‍‌‌‌‎‌‌‎‍‌​‌‍​‌‌‍​‎‌‍​‎‍​‌‎‎‎​‎‌‎​‍‌​​‍‎‌​‍‌‍‌‎​‍​‎‌‍​‎‎‍​‌​‍‌​‌​‌‌‎‌‌​​‍​‎‍​​‍​‌​‎‌‍​‍‌‎‍‍‎​
