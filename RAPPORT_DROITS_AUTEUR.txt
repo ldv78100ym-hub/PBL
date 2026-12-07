@@ -1,23 +1,12 @@
 RAPPORT DROITS D'AUTEUR v1
-Derniere execution : 2026-12-07 02:09 UTC
 Bandeau (c) 2026 Yann Merdy : usage educatif libre, commercialisation du code
 et du contenu interdite, textes de loi (CPI). Insertion automatique idempotente.
 
-Fichiers modifies cette execution : 5
-  + index.html
-  + ARC/ARC.html
-  + ARC/ARC_OUTILS.html
-  + ARC/ARC_V0.html
-  + ARC/animation.html
+Fichiers modifies cette execution : 0
 
-Fichiers deja traites (marqueur present, rien a faire) : 74
+Fichiers deja traites (marqueur present, rien a faire) : 79
 
 Fichiers deja equipes d'un element droits d'auteur, completes par le
-bandeau complet (element d'origine conserve) : 5
-  ? index.html
-  ? ARC/ARC.html
-  ? ARC/ARC_OUTILS.html
-  ? ARC/ARC_V0.html
-  ? ARC/animation.html
+bandeau complet (element d'origine conserve) : 0
 
 Erreurs : 0
