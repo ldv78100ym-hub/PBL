@@ -200,7 +200,7 @@
     </div>
 
     <button id="a11yBtn" class="a11y-btn" tabindex="0">👁️ Accessibilité Dys/Malvoyants</button>
-    <button id="copyrightBtn" class="copyright-btn" tabindex="0">⚖️ Droits d'auteur</button>
+    
 
     <div id="nodeContentModal" class="modal-overlay">
         <div class="modal-box" id="nodeModalBox">
@@ -211,22 +211,7 @@
         </div>
     </div>
 
-    <div id="copyrightModal" class="modal-overlay">
-        <div class="modal-box">
-            <span class="close-modal" id="closeCopyrightModal" tabindex="0">&times;</span>
-            <h2>⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
-            <p><strong>Auteur :</strong> Yann Merdy (<a href="mailto:yann.merdy@gmail.com" style="color: var(--rb-gold);">yann.merdy@gmail.com</a>) - Mars 2026</p>
-            <h3>Licence d'Utilisation Non Commerciale</h3>
-            <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ('Cartes Joker') sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
-            <h4>Conditions :</h4>
-            <ul>
-                <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
-                <li><strong>Utilisation Commerciale (Interdite) :</strong> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
-                <li><strong>Attribution :</strong> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
-            </ul>
-            <p style="margin-top: 20px;">Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
-        </div>
-    </div>
+    
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
@@ -242,9 +227,9 @@
             });
 
             // === GESTION MODALES (Animations Fluides) ===
-            const copyrightModal = document.getElementById("copyrightModal");
-            const copyrightBtn = document.getElementById("copyrightBtn");
-            const closeCopyright = document.getElementById("closeCopyrightModal");
+            
+            
+            
             const nodeContentModal = document.getElementById("nodeContentModal");
             const closeNodeModal = document.getElementById("closeNodeModal");
 
@@ -258,12 +243,12 @@
                 setTimeout(() => modal.style.display = "none", 300);
             }
             
-            copyrightBtn.addEventListener("click", () => openModal(copyrightModal));
-            closeCopyright.addEventListener("click", () => closeModal(copyrightModal));
+            
+            
             closeNodeModal.addEventListener("click", () => closeModal(nodeContentModal));
 
             window.addEventListener("click", (e) => { 
-                if (e.target === copyrightModal) closeModal(copyrightModal); 
+                 
                 if (e.target === nodeContentModal) closeModal(nodeContentModal); 
             });
 
