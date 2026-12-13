@@ -200,9 +200,9 @@
         .card-cartes:hover .card-icon { background: var(--color-cartes); color: white; }
         .card-cartes { border-left: 4px solid var(--color-cartes); }
 
-        .card-copyright .card-icon { background: #f0e0ea; color: #884a6a; }
-        .card-copyright:hover .card-icon { background: var(--color-copyright); color: white; }
-        .card-copyright { border-left: 4px solid var(--color-copyright); }
+        
+        
+        
 
         /* ––– Contenu ––– */
         .card-content {
@@ -737,22 +737,8 @@
                 </span>
             </a>
 
-            <!-- ---- DROITS D'AUTEUR (clic → alerte) ---- -->
-            <div class="card card-copyright" style="cursor:pointer;" onclick="showCopyright()">
-                <div class="card-icon" aria-hidden="true">⚖️</div>
-                <div class="card-content">
-                    <span class="card-tag">Droits d'auteur</span>
-                    <h2 class="card-title">Licence &amp; Droits</h2>
-                    <p class="card-desc">Auteur : Yann Merdy · Utilisation non commerciale.</p>
-                </div>
-                <span class="card-arrow">
-                    Lire
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12" />
-                        <polyline points="12 5 19 12 12 19" />
-                    </svg>
-                </span>
-            </div>
+            
+            
 
         </div>
 
@@ -763,28 +749,7 @@
 
     </div>
 
-    <!-- ====== SCRIPT POUR LE COPYRIGHT ====== -->
-    <script>
-        function showCopyright() {
-            const text = `⚖️ Droits d'Auteur et Licence d'Utilisation
-
-Auteur : Yann Merdy (yann.merdy@gmail.com) - Novembre 2025
-
-Licence d'Utilisation Non Commerciale
-
-Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Cours et Exercices Dynamiques : Le Produit Scalaire") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.
-
-Conditions :
-Utilisation Privée et Éducative (Autorisée) : Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu **uniquement** à des fins **personnelles, éducatives et non lucratives.**
-Utilisation Commerciale (Interdite) : Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins **commerciales, lucratives ou professionnelles** est **strictement interdite** sans un accord écrit préalable et explicite de l'auteur.
-Attribution : Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.
-
-Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.
-
-⚠️ Tous les documents PDF référencés dans cette page (énoncé, annexes, cartes joker, etc.) sont également couverts par les mêmes conditions de droits d'auteur.`;
-            alert(text);
-        }
-    </script>
+    
 <script>
 /* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
    Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
